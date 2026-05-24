@@ -1,9 +1,10 @@
 """Unit tests for LLM Service."""
+
 import unittest
-from unittest.mock import Mock, patch, MagicMock
-import time
-from services.llm_service import LLMService
+from unittest.mock import MagicMock, Mock, patch
+
 from config import Config
+from services.llm_service import LLMService
 
 
 class TestLLMService(unittest.TestCase):

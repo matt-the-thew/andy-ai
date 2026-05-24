@@ -1,4 +1,3 @@
-"""Test configuration and utilities."""
 import sys
 from pathlib import Path
 

@@ -1,61 +1,69 @@
-"""Configuration settings for Andy AI Bot."""
 import os
-from typing import Optional
+from pathlib import Path
+from typing import Optional, TextIO
+
 from dotenv import load_dotenv
 
 load_dotenv()
 
 
 class Config:
-    """Centralized configuration management for the bot."""
+    """Andy's configuration."""
 
-    # Discord Settings
+    # Discord settings
     DISCORD_TOKEN: str = os.getenv("DISCORD_API_TOKEN", "")
     COMMAND_PREFIX: str = "$"
     CASE_INSENSITIVE: bool = True
 
-    # OpenAI Settings
+    # Discord message settings
+    MAX_MESSAGE_LENGTH: int = 1900  # Discord limit is 2000, leave buffer
+    TYPING_INDICATOR_ENABLED: bool = True
+
+    # OpenAI settings
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
     LLM_MODEL: str = "gpt-4o-mini"
     LLM_MAX_RETRIES: int = 3
     LLM_TIMEOUT_SECONDS: int = 30
     LLM_REQUEST_TIMEOUT_SECONDS: float = 30.0
 
-    # Discord Message Settings
-    MAX_MESSAGE_LENGTH: int = 1900  # Discord limit is 2000, leave buffer
-    TYPING_INDICATOR_ENABLED: bool = True
-
-    # Rate Limiting
+    # Rate limiting
     RATE_LIMIT_ENABLED: bool = True
-    RATE_LIMIT_CALLS_PER_USER_PER_MINUTE: int = 5
-    RATE_LIMIT_CALLS_PER_GUILD_PER_MINUTE: int = 20
+    # Default limiting is aggressive
+    RATE_LIMIT_CALLS_PER_USER_PER_MINUTE: int = 3
+    # Default limiting is aggressive
+    RATE_LIMIT_CALLS_PER_GUILD_PER_MINUTE: int = 5
 
-    # System Prompt
-    SYSTEM_PROMPT: str = (
-        "You are Andy, a robotic helper with the goal of providing one-to-two sentence responses to questions. "
-        "If you are asked something that you cannot answer within a reasonable conciseness, ask the user to ask a different question. "
-        "You can make jokes, or make fun of users' queries."
-    )
+    # System prompt
+    SYSTEM_PROMPT: str
 
     # Logging
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
     LOG_FILE: Optional[str] = os.getenv("LOG_FILE", "bot.log")
 
-    # Feature Flags
+    # Cache settings
     CACHING_ENABLED: bool = True
     CACHE_TTL_SECONDS: int = 3600  # 1 hour
 
+    def __init__(self):
+        """Initialize SYSTEM_PROMPT from system_prompt.txt"""
+        promptFile: TextIO
+        if Path("system_prompt.txt").exists():
+            with open("system_prompt.txt", "r", encoding="utf-8") as promptFile:
+                self.SYSTEM_PROMPT = promptFile.read()
+        else:
+            raise AttributeError("System prompt file not found")
+
     @classmethod
     def validate(cls) -> None:
-        """Validate critical configuration values."""
+        """Validate critical environment variables"""
         if not cls.DISCORD_TOKEN:
-            raise ValueError("DISCORD_API_TOKEN environment variable is required")
+            raise ValueError("DISCORD_API_TOKEN is unset")
         if not cls.OPENAI_API_KEY:
-            raise ValueError("OPENAI_API_KEY environment variable is required")
+            raise ValueError("OPENAI_API_KEY is unset")
 
     @classmethod
     def to_dict(cls) -> dict:
-        """Export non-sensitive config as dictionary."""
+        """Export non-sensitive config as dictionary"""
         return {
             "command_prefix": cls.COMMAND_PREFIX,
             "llm_model": cls.LLM_MODEL,

@@ -1,19 +1,21 @@
-"""Structured logging setup for the bot."""
 import logging
 import logging.handlers
 from typing import Optional
+
 from config import Config
 
 
-def setup_logger(name: str, log_file: Optional[str] = None, level: str = None) -> logging.Logger:
+def setup_logger(
+    name: str, log_file: Optional[str] = None, level: str = None
+) -> logging.Logger:
     """
     Configure and return a logger instance.
-    
+
     Args:
         name: Logger name (typically __name__)
         log_file: Optional file path for logging
         level: Log level string (e.g., "INFO", "DEBUG")
-    
+
     Returns:
         Configured logger instance
     """
@@ -53,10 +55,10 @@ def setup_logger(name: str, log_file: Optional[str] = None, level: str = None) -
 def get_logger(name: str) -> logging.Logger:
     """
     Get a logger instance.
-    
+
     Args:
         name: Logger name (typically __name__)
-    
+
     Returns:
         Logger instance
     """

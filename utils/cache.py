@@ -1,7 +1,6 @@
-"""Caching utilities for the bot."""
 import time
-from typing import Any, Dict, Optional, TypeVar, Generic
 from dataclasses import dataclass
+from typing import Dict, Generic, Optional, TypeVar
 
 T = TypeVar("T")
 
@@ -24,7 +23,7 @@ class SimpleCache(Generic[T]):
     def __init__(self, ttl_seconds: int = 3600):
         """
         Initialize cache.
-        
+
         Args:
             ttl_seconds: Time-to-live for cached items in seconds
         """
@@ -34,10 +33,10 @@ class SimpleCache(Generic[T]):
     def get(self, key: str) -> Optional[T]:
         """
         Retrieve value from cache.
-        
+
         Args:
             key: Cache key
-        
+
         Returns:
             Cached value or None if not found/expired
         """
@@ -54,7 +53,7 @@ class SimpleCache(Generic[T]):
     def set(self, key: str, value: T) -> None:
         """
         Store value in cache.
-        
+
         Args:
             key: Cache key
             value: Value to cache
