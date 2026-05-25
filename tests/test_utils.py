@@ -1,8 +1,10 @@
 """Unit tests for utility modules."""
-import unittest
+
 import time
-from utils.cache import SimpleCache
-from utils.rate_limit import RateLimiter
+import unittest
+
+from andy_ai.utils.cache import SimpleCache
+from andy_ai.utils.rate_limit import RateLimiter
 
 
 class TestSimpleCache(unittest.TestCase):

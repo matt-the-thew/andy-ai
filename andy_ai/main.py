@@ -1,17 +1,18 @@
-"""Main entry point for Andy AI Discord Bot."""
-import asyncio
-import discord
-from discord.ext import commands
-from config import Config
-from utils.logger import setup_logger, get_logger
+"""Main entry point for the Andy Discord Bot."""
 
+import asyncio
+
+import discord
+from config import Config
+from discord.ext import commands
+from utils.logger import get_logger, setup_logger
 
 # Setup logging
 logger = setup_logger(__name__)
 
 
-class AndyAIBot(commands.Bot):
-    """Main Discord bot class."""
+class Andy(commands.Bot):
+    """Discord bot factory class."""
 
     def __init__(self, *args, **kwargs):
         """Initialize bot with configuration."""
@@ -39,17 +40,17 @@ class AndyAIBot(commands.Bot):
         logger.error(f"Error in {event}: {args}, {kwargs}", exc_info=True)
 
 
-def create_bot() -> AndyAIBot:
+def create_bot() -> Andy:
     """
     Create and configure the bot instance.
-    
+
     Returns:
         Configured AndyAIBot instance
     """
     intents = discord.Intents.default()
     intents.message_content = True
 
-    bot = AndyAIBot(
+    bot = Andy(
         command_prefix=commands.when_mentioned_or(Config.COMMAND_PREFIX),
         case_insensitive=Config.CASE_INSENSITIVE,
         intents=intents,
@@ -60,8 +61,8 @@ def create_bot() -> AndyAIBot:
 
 async def main() -> None:
     """
-    Main entry point for the bot.
-    
+    Main entry point for Andy.
+
     Raises:
         ValueError: If required configuration is missing
     """
@@ -72,7 +73,7 @@ async def main() -> None:
     bot = create_bot()
 
     # Run bot
-    logger.info("Starting bot...")
+    logger.info("Starting Andy...")
     async with bot:
         await bot.start(Config.DISCORD_TOKEN)
 

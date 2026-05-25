@@ -8,8 +8,6 @@ load_dotenv()
 
 
 class Config:
-    """Andy's configuration."""
-
     # Discord settings
     DISCORD_TOKEN: str = os.getenv("DISCORD_API_TOKEN", "")
     COMMAND_PREFIX: str = "$"

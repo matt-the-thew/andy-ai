@@ -1,11 +1,11 @@
-"""Message handler cog for Discord bot."""
+import os
+
 import discord
+from config import Config
 from discord.ext import commands
 from services import LLMService
-from config import Config
 from utils.logger import get_logger
 from utils.rate_limit import RateLimiter
-
 
 logger = get_logger(__name__)
 
@@ -16,13 +16,13 @@ class MessageHandlerCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         """
         Initialize the cog.
-        
+
         Args:
             bot: Discord bot instance
         """
         self.bot = bot
-        self.llm_service = LLMService()
-        
+        self.llm_service = LLMService(os.getenv("OPENAI_API_KEY"))
+
         # Initialize rate limiters
         self.user_rate_limiter = RateLimiter(
             Config.RATE_LIMIT_CALLS_PER_USER_PER_MINUTE
@@ -37,7 +37,7 @@ class MessageHandlerCog(commands.Cog):
     async def on_message(self, message: discord.Message) -> None:
         """
         Handle incoming messages.
-        
+
         Args:
             message: Discord message object
         """
@@ -58,7 +58,7 @@ class MessageHandlerCog(commands.Cog):
     async def _handle_mentioned_message(self, message: discord.Message) -> None:
         """
         Process a message where the bot was mentioned.
-        
+
         Args:
             message: Discord message object
         """
@@ -91,18 +91,18 @@ class MessageHandlerCog(commands.Cog):
     def _extract_prompt(self, content: str, bot_id: int) -> str:
         """
         Extract user prompt from message by removing bot mention.
-        
+
         Args:
             content: Message content
             bot_id: Bot's user ID
-        
+
         Returns:
             Cleaned prompt string
         """
         # Remove mention formats: <@bot_id> and <@!bot_id>
-        cleaned = content.replace(f"<@{bot_id}>", "").replace(
-            f"<@!{bot_id}>", ""
-        ).strip()
+        cleaned = (
+            content.replace(f"<@{bot_id}>", "").replace(f"<@!{bot_id}>", "").strip()
+        )
         return cleaned
 
     def _check_rate_limits(
@@ -110,12 +110,12 @@ class MessageHandlerCog(commands.Cog):
     ) -> bool:
         """
         Check rate limits for user and guild.
-        
+
         Args:
             message: Discord message object
             user_id: User ID string
             guild_id: Guild ID string
-        
+
         Returns:
             True if allowed, False if rate limited
         """
@@ -139,10 +139,10 @@ class MessageHandlerCog(commands.Cog):
     async def _get_llm_response(self, prompt: str) -> str:
         """
         Get response from LLM service.
-        
+
         Args:
             prompt: User prompt
-        
+
         Returns:
             LLM response text
         """
@@ -151,16 +151,14 @@ class MessageHandlerCog(commands.Cog):
     async def _send_response(self, message: discord.Message, response: str) -> None:
         """
         Send LLM response to Discord channel.
-        
+
         Args:
             message: Original Discord message
             response: LLM response text
         """
         # Truncate if necessary
         if len(response) > Config.MAX_MESSAGE_LENGTH:
-            response = (
-                response[: Config.MAX_MESSAGE_LENGTH - 4] + "..."
-            )
+            response = response[: Config.MAX_MESSAGE_LENGTH - 4] + "..."
             logger.info(
                 f"Response truncated from {len(response)} to {Config.MAX_MESSAGE_LENGTH} characters"
             )
@@ -171,7 +169,7 @@ class MessageHandlerCog(commands.Cog):
     async def _send_error_message(self, message: discord.Message, error: str) -> None:
         """
         Send error message to Discord channel.
-        
+
         Args:
             message: Original Discord message
             error: Error message text
@@ -188,7 +186,7 @@ class MessageHandlerCog(commands.Cog):
 async def setup(bot: commands.Bot) -> None:
     """
     Load the cog into the bot.
-    
+
     Args:
         bot: Discord bot instance
     """

@@ -1,10 +1,8 @@
-"""Unit tests for LLM Service."""
-
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 
-from config import Config
-from services.llm_service import LLMService
+from andy_ai.config import Config
+from andy_ai.services.llm_service import LLMService
 
 
 class TestLLMService(unittest.TestCase):

@@ -3,9 +3,8 @@
 import time
 from typing import Optional
 
-from openai import APIConnectionError, APIError, APITimeoutError, OpenAI
-
 from config import Config
+from openai import APIConnectionError, APIError, APITimeoutError, OpenAI
 from utils.cache import SimpleCache
 from utils.logger import get_logger
 
@@ -13,14 +12,14 @@ logger = get_logger(__name__)
 
 
 class LLMService:
-    """Service for interacting with OpenAI API."""
+    """Service for interacting with Anthropic API."""
 
-    def __init__(self, api_key: str):
+    def __init__(self, api_key: Optional[str]):
         """
         Initialize LLM Service.
 
         Args:
-            api_key: OpenAI API key (defaults to config value)
+            api_key: Anthropic API key (defaults to config value)
         """
         self.api_key = api_key or Config.OPENAI_API_KEY
         self.client = OpenAI(api_key=self.api_key)
@@ -48,7 +47,7 @@ class LLMService:
         """
         return f"{hash(system_prompt)}:{hash(user_prompt)}"
 
-    def ask(self, prompt: str, system_prompt: str = None) -> str:
+    def ask(self, prompt: str, system_prompt: Optional[str] = None) -> str:
         """
         Ask LLM a question with automatic retries and error handling.
 
